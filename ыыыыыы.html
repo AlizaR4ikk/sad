@@ -1,0 +1,1775 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5Tube - Видеохостинг</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        :root {
+            --primary-black: #121212;
+            --secondary-black: #1e1e1e;
+            --accent-orange: #ff5722;
+            --light-orange: #ff8a65;
+            --text-light: #f5f5f5;
+            --text-gray: #aaaaaa;
+        }
+
+        body {
+            background-color: var(--primary-black);
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+
+        /* Шапка */
+        header {
+            background-color: var(--secondary-black);
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--accent-orange);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--accent-orange);
+            cursor: pointer;
+        }
+
+        .logo span {
+            color: var(--text-light);
+        }
+
+        .search-bar {
+            flex-grow: 1;
+            max-width: 600px;
+            margin: 0 20px;
+            display: flex;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 10px 15px;
+            background-color: var(--primary-black);
+            border: 1px solid #333;
+            border-radius: 20px 0 0 20px;
+            color: var(--text-light);
+            outline: none;
+        }
+
+        .search-bar button {
+            padding: 10px 20px;
+            background-color: var(--accent-orange);
+            border: none;
+            border-radius: 0 20px 20px 0;
+            color: white;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .search-bar button:hover {
+            background-color: var(--light-orange);
+        }
+
+        .user-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-actions button {
+            background-color: var(--accent-orange);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .user-actions button:hover {
+            background-color: var(--light-orange);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--accent-orange);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            border: 2px solid var(--light-orange);
+            overflow: hidden;
+        }
+
+        .user-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Основной контент */
+        .container {
+            display: flex;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Боковая панель */
+        .sidebar {
+            width: 220px;
+            padding-right: 20px;
+            flex-shrink: 0;
+        }
+
+        .sidebar ul {
+            list-style: none;
+        }
+
+        .sidebar li {
+            padding: 12px 15px;
+            margin-bottom: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            transition: background-color 0.3s;
+        }
+
+        .sidebar li:hover {
+            background-color: var(--secondary-black);
+        }
+
+        .sidebar li.active {
+            background-color: var(--accent-orange);
+        }
+
+        .sidebar i {
+            margin-right: 10px;
+            color: var(--accent-orange);
+        }
+
+        .sidebar li.active i {
+            color: white;
+        }
+
+        /* Основная область с видео */
+        .main-content {
+            flex-grow: 1;
+        }
+
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .video-card {
+            background-color: var(--secondary-black);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: transform 0.3s;
+            cursor: pointer;
+        }
+
+        .video-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(255, 87, 34, 0.2);
+        }
+
+        .thumbnail {
+            position: relative;
+            height: 160px;
+            background-color: #333;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .thumbnail .video-icon {
+            font-size: 48px;
+            color: var(--accent-orange);
+        }
+
+        .duration {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            background-color: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+
+        .video-info {
+            padding: 12px;
+        }
+
+        .video-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .channel-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .channel-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: var(--accent-orange);
+            margin-right: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            overflow: hidden;
+        }
+
+        .channel-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .channel-name {
+            color: var(--text-gray);
+            font-size: 14px;
+        }
+
+        .video-stats {
+            display: flex;
+            color: var(--text-gray);
+            font-size: 13px;
+        }
+
+        .video-stats span {
+            margin-right: 10px;
+        }
+
+        /* Форма загрузки видео */
+        .upload-section {
+            background-color: var(--secondary-black);
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            display: none;
+        }
+
+        .upload-section h2 {
+            margin-bottom: 20px;
+            color: var(--accent-orange);
+        }
+
+        .upload-form .form-group {
+            margin-bottom: 20px;
+        }
+
+        .upload-form label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .upload-form input, .upload-form textarea {
+            width: 100%;
+            padding: 10px;
+            background-color: var(--primary-black);
+            border: 1px solid #333;
+            border-radius: 4px;
+            color: var(--text-light);
+        }
+
+        .upload-form textarea {
+            height: 100px;
+            resize: vertical;
+        }
+
+        .upload-form button {
+            background-color: var(--accent-orange);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .file-upload {
+            border: 2px dashed #555;
+            padding: 30px;
+            text-align: center;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: border-color 0.3s;
+            position: relative;
+        }
+
+        .file-upload:hover {
+            border-color: var(--accent-orange);
+        }
+
+        .file-name {
+            margin-top: 10px;
+            color: var(--accent-orange);
+            font-weight: bold;
+        }
+
+        /* Прогресс бар загрузки */
+        .upload-progress {
+            margin-top: 15px;
+            display: none;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background-color: #333;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 5px;
+        }
+
+        .progress {
+            height: 100%;
+            background-color: var(--accent-orange);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            color: var(--text-gray);
+            font-size: 12px;
+        }
+
+        /* Плеер видео */
+        .video-player-section {
+            display: none;
+            background-color: var(--secondary-black);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .video-player-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .video-player {
+            width: 100%;
+            height: 450px;
+            background-color: #000;
+            border-radius: 8px;
+        }
+
+        .video-player-info {
+            margin-top: 20px;
+        }
+
+        .player-video-title {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: var(--text-light);
+        }
+
+        .player-channel-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .player-channel-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: var(--accent-orange);
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 20px;
+            overflow: hidden;
+        }
+
+        .player-channel-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .player-channel-name {
+            font-size: 18px;
+            color: var(--text-light);
+        }
+
+        .player-video-description {
+            color: var(--text-gray);
+            line-height: 1.6;
+            margin-top: 15px;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #333;
+        }
+
+        /* Секция комментариев */
+        .comments-section {
+            margin-top: 30px;
+        }
+
+        .comments-section h3 {
+            margin-bottom: 20px;
+            color: var(--accent-orange);
+        }
+
+        .comment-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .comment-input {
+            flex-grow: 1;
+            padding: 12px;
+            background-color: var(--primary-black);
+            border: 1px solid #333;
+            border-radius: 20px;
+            color: var(--text-light);
+            outline: none;
+        }
+
+        .comment-submit {
+            background-color: var(--accent-orange);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .comments-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .comment {
+            display: flex;
+            gap: 12px;
+            padding: 15px;
+            background-color: var(--primary-black);
+            border-radius: 8px;
+        }
+
+        .comment-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--accent-orange);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .comment-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .comment-content {
+            flex-grow: 1;
+        }
+
+        .comment-author {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: var(--text-light);
+        }
+
+        .comment-text {
+            color: var(--text-gray);
+            line-height: 1.5;
+        }
+
+        .comment-date {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .back-button {
+            background-color: var(--accent-orange);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .back-button i {
+            margin-right: 8px;
+        }
+
+        /* Результаты поиска */
+        .search-results {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: var(--secondary-black);
+            border-radius: 8px;
+            border-left: 4px solid var(--accent-orange);
+        }
+
+        .search-results h2 {
+            color: var(--accent-orange);
+            margin-bottom: 10px;
+        }
+
+        .search-results p {
+            color: var(--text-gray);
+        }
+
+        /* Модальные окна */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: var(--secondary-black);
+            padding: 30px;
+            border-radius: 8px;
+            width: 400px;
+            max-width: 90%;
+            border: 2px solid var(--accent-orange);
+        }
+
+        .modal h2 {
+            margin-bottom: 20px;
+            color: var(--accent-orange);
+            text-align: center;
+        }
+
+        .modal .form-group {
+            margin-bottom: 20px;
+        }
+
+        .modal label {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .modal input {
+            width: 100%;
+            padding: 10px;
+            background-color: var(--primary-black);
+            border: 1px solid #333;
+            border-radius: 4px;
+            color: var(--text-light);
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .modal button {
+            background-color: var(--accent-orange);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .modal .close {
+            background-color: #555;
+        }
+
+        .avatar-upload {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .avatar-preview {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background-color: var(--accent-orange);
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 24px;
+            overflow: hidden;
+            border: 3px solid var(--light-orange);
+        }
+
+        .avatar-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .avatar-upload-btn {
+            background-color: var(--accent-orange);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        /* Подвал */
+        footer {
+            background-color: var(--secondary-black);
+            padding: 30px 5%;
+            text-align: center;
+            margin-top: 50px;
+            border-top: 2px solid var(--accent-orange);
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .footer-links a {
+            color: var(--text-gray);
+            margin: 0 15px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent-orange);
+        }
+
+        .copyright {
+            color: var(--text-gray);
+            font-size: 14px;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 1024px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding-right: 0;
+                margin-bottom: 20px;
+            }
+
+            .sidebar ul {
+                display: flex;
+                overflow-x: auto;
+            }
+
+            .sidebar li {
+                white-space: nowrap;
+            }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-wrap: wrap;
+            }
+
+            .search-bar {
+                order: 3;
+                margin: 15px 0 0;
+                max-width: 100%;
+            }
+
+            .video-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+
+            .video-player {
+                height: 300px;
+            }
+
+            .comment-form {
+                flex-direction: column;
+            }
+
+            .user-actions {
+                flex-wrap: wrap;
+                justify-content: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Шапка -->
+    <header>
+        <div class="logo" id="homeBtn">5<span>Tube</span></div>
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="Поиск видео...">
+            <button id="searchBtn">Найти</button>
+        </div>
+        <div class="user-actions">
+            <button id="uploadBtn">Загрузить видео</button>
+            <!-- Кнопки очистки -->
+            <button id="clearStorageBtn" style="background-color: #ff9800; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer;">
+                🗑️ Очистить кэш
+            </button>
+            <button onclick="clearBrowserData()" style="background-color: #f44336; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; margin-left: 5px;">
+                🧹 Очистить браузер
+            </button>
+            <div class="user-avatar" id="userAvatar">
+                <span id="avatarInitial">?</span>
+            </div>
+            <button id="loginBtn">Войти</button>
+        </div>
+    </header>
+
+    <!-- Основной контент -->
+    <div class="container">
+        <!-- Боковая панель -->
+        <aside class="sidebar">
+            <ul>
+                <li class="active" data-section="home"><i>🏠</i> Главная</li>
+                <li data-section="popular"><i>🔥</i> Популярное</li>
+                <li data-section="history"><i>⏱️</i> История</li>
+                <li data-section="subscriptions"><i>📺</i> Подписки</li>
+                <li data-section="liked"><i>👍</i> Понравившиеся</li>
+                <li data-section="settings"><i>⚙️</i> Настройки</li>
+            </ul>
+        </aside>
+
+        <!-- Основная область -->
+        <main class="main-content">
+            <!-- Результаты поиска -->
+            <div class="search-results" id="searchResults" style="display: none;">
+                <h2>Результаты поиска</h2>
+                <p id="searchResultsText"></p>
+            </div>
+
+            <!-- Плеер видео -->
+            <section class="video-player-section" id="videoPlayerSection">
+                <button class="back-button" id="backButton"><i>←</i> Назад к видео</button>
+                <div class="video-player-container">
+                    <video class="video-player" id="videoPlayer" controls>
+                        Ваш браузер не поддерживает воспроизведение видео.
+                    </video>
+                    <div class="video-player-info">
+                        <h1 class="player-video-title" id="playerVideoTitle"></h1>
+                        <div class="player-channel-info">
+                            <div class="player-channel-avatar" id="playerChannelAvatar"></div>
+                            <div class="player-channel-name" id="playerChannelName"></div>
+                        </div>
+                        <div class="player-video-description" id="playerVideoDescription"></div>
+
+                        <!-- Секция комментариев -->
+                        <div class="comments-section">
+                            <h3>Комментарии</h3>
+                            <form class="comment-form" id="commentForm">
+                                <input type="text" class="comment-input" id="commentInput" placeholder="Добавьте комментарий..." required>
+                                <button type="submit" class="comment-submit">Отправить</button>
+                            </form>
+                            <div class="comments-list" id="commentsList">
+                                <!-- Комментарии будут добавляться здесь -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Форма загрузки видео -->
+            <section class="upload-section" id="uploadSection">
+                <h2>Загрузить новое видео</h2>
+                <form class="upload-form" id="uploadForm">
+                    <div class="form-group">
+                        <label for="videoTitle">Название видео</label>
+                        <input type="text" id="videoTitle" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="videoDescription">Описание</label>
+                        <textarea id="videoDescription"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Загрузить видео</label>
+                        <div class="file-upload" id="fileUploadArea">
+                            <p>Перетащите видеофайл сюда или нажмите для выбора</p>
+                            <input type="file" id="videoFile" accept="video/*" style="display: none;">
+                            <div class="file-name" id="fileName"></div>
+                        </div>
+                        <!-- Прогресс бар загрузки -->
+                        <div class="upload-progress" id="uploadProgress">
+                            <div class="progress-bar">
+                                <div class="progress" id="uploadProgressBar"></div>
+                            </div>
+                            <div class="progress-text" id="uploadProgressText">0%</div>
+                        </div>
+                    </div>
+                    <button type="submit" id="submitUploadBtn">Опубликовать</button>
+                </form>
+            </section>
+
+            <!-- Сетка видео -->
+            <div class="video-grid" id="videoGrid">
+                <!-- Видео будут добавляться здесь -->
+                <div class="no-videos" id="noVideosMessage" style="grid-column: 1 / -1; text-align: center; padding: 40px;">
+                    <h2>Пока нет загруженных видео</h2>
+                    <p>Будьте первым, кто загрузит видео на 5Tube!</p>
+                    <button id="uploadFirstVideo" style="background-color: var(--accent-orange); color: white; border: none; padding: 12px 25px; border-radius: 4px; cursor: pointer; margin-top: 20px;">
+                        Загрузить первое видео
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Модальное окно входа -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <h2>Вход в 5Tube</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Имя пользователя</label>
+                    <input type="text" id="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Пароль</label>
+                    <input type="password" id="password" required>
+                </div>
+                <div class="modal-buttons">
+                    <button type="button" class="close" id="closeModal">Закрыть</button>
+                    <button type="submit">Войти</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модальное окно аватарки -->
+    <div class="modal" id="avatarModal">
+        <div class="modal-content">
+            <h2>Настройка аватарки</h2>
+            <div class="avatar-upload">
+                <div class="avatar-preview" id="avatarPreview">
+                    <span id="avatarPreviewInitial">?</span>
+                </div>
+                <input type="file" id="avatarFile" accept="image/*" style="display: none;">
+                <button type="button" class="avatar-upload-btn" id="avatarUploadBtn">Выбрать аватарку</button>
+            </div>
+            <div class="modal-buttons">
+                <button type="button" class="close" id="closeAvatarModal">Отмена</button>
+                <button type="button" id="saveAvatarBtn">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Подвал -->
+    <footer>
+        <div class="footer-links">
+            <a id="aboutLink">О нас</a>
+            <a id="contactLink">Контакты</a>
+            <a id="rulesLink">Правила</a>
+            <a id="adsLink">Реклама</a>
+            <a id="devLink">Разработчикам</a>
+        </div>
+        <div class="copyright">
+            &copy; 2023 5Tube. Все права защищены.
+        </div>
+    </footer>
+
+    <script>
+        // Функции для работы с localStorage
+        function saveToStorage(key, data) {
+            try {
+                localStorage.setItem(key, JSON.stringify(data));
+            } catch (e) {
+                console.error('Ошибка сохранения в localStorage:', e);
+                if (e.name === 'QuotaExceededError') {
+                    localStorage.removeItem('5tube_videos');
+                    alert('Память переполнена. Старые видео были удалены.');
+                }
+            }
+        }
+
+        function loadFromStorage(key) {
+            const data = localStorage.getItem(key);
+            return data ? JSON.parse(data) : null;
+        }
+
+        // Инициализация данных
+        let videos = loadFromStorage('5tube_videos') || [];
+        let comments = loadFromStorage('5tube_comments') || {};
+        let users = loadFromStorage('5tube_users') || {};
+        let currentUser = loadFromStorage('5tube_currentUser') || null;
+        let currentUserAvatar = loadFromStorage('5tube_currentUserAvatar') || null;
+        let currentSection = 'home';
+        let currentVideoId = null;
+        let isSearchActive = false;
+        let currentSearchTerm = '';
+
+        // Функция для полной очистки хранилища
+        function clearAllStorage() {
+            if (confirm('Очистить ВСЕ данные (видео, пользователей, комментарии)? Это действие нельзя отменить.')) {
+                try {
+                    // 1. Очищаем blob URL
+                    videos.forEach(video => {
+                        if (video.videoUrl && video.videoUrl.startsWith('blob:')) {
+                            URL.revokeObjectURL(video.videoUrl);
+                        }
+                    });
+
+                    // 2. Очищаем все данные из localStorage
+                    localStorage.removeItem('5tube_videos');
+                    localStorage.removeItem('5tube_comments');
+                    localStorage.removeItem('5tube_users');
+                    localStorage.removeItem('5tube_currentUser');
+                    localStorage.removeItem('5tube_currentUserAvatar');
+
+                    // 3. Очищаем sessionStorage (на всякий случай)
+                    sessionStorage.clear();
+
+                    // 4. Очищаем переменные в памяти
+                    videos = [];
+                    comments = {};
+                    users = {};
+                    currentUser = null;
+                    currentUserAvatar = null;
+
+                    // 5. Принудительно вызываем сборку мусора (если браузер поддерживает)
+                    if (window.gc) {
+                        window.gc();
+                    }
+
+                    // 6. Перезагружаем страницу для полного сброса
+                    setTimeout(() => {
+                        alert('Все данные очищены! Страница будет перезагружена.');
+                        window.location.reload();
+                    }, 1000);
+
+                } catch (error) {
+                    console.error('Ошибка при очистке:', error);
+                    alert('Ошибка при очистке. Попробуйте перезагрузить страницу вручную.');
+                }
+            }
+        }
+
+        // Функция для проверки свободного места
+        async function checkStorageSpace() {
+            if ('storage' in navigator && 'estimate' in navigator.storage) {
+                try {
+                    const { usage, quota } = await navigator.storage.estimate();
+                    const usedMB = Math.round(usage / (1024 * 1024));
+                    const totalMB = Math.round(quota / (1024 * 1024));
+                    const freeMB = totalMB - usedMB;
+
+                    console.log(`Использовано: ${usedMB}MB / ${totalMB}MB (Свободно: ${freeMB}MB)`);
+
+                    // Показываем предупреждение если мало места
+                    if (freeMB < 50) {
+                        alert(`⚠️ Мало свободного места: ${freeMB}MB\nРекомендуется очистить кэш.`);
+                    }
+
+                    return { usedMB, totalMB, freeMB };
+                } catch (error) {
+                    console.error('Ошибка проверки хранилища:', error);
+                    return null;
+                }
+            }
+            return null;
+        }
+
+        // Функция для очистки данных браузера
+        function clearBrowserData() {
+            if (confirm('⚠️ Это очистит ВСЕ данные сайта включая настройки. Продолжить?')) {
+                // Пытаемся использовать API очистки браузера
+                if ('storage' in navigator && 'clear' in navigator.storage) {
+                    navigator.storage.clear().then(() => {
+                        alert('Данные браузера очищены!');
+                        window.location.reload();
+                    }).catch(error => {
+                        console.error('Ошибка очистки:', error);
+                        manualClearInstructions();
+                    });
+                } else {
+                    manualClearInstructions();
+                }
+            }
+        }
+
+        // Инструкции для ручной очистки
+        function manualClearInstructions() {
+            const instructions =
+                'Для полной очистки выполните вручную:\n\n' +
+                'Chrome/Edge:\n' +
+                '1. F12 → Application → Storage → Clear site data\n' +
+                '2. Или: Настройки → Конфиденциальность → Очистить историю\n\n' +
+                'Firefox:\n' +
+                '1. F12 → Storage → Clear All\n' +
+                '2. Или: Настройки → Приватность → Куки и данные сайтов\n\n' +
+                'После очистки перезагрузите страницу.';
+
+            alert(instructions);
+        }
+
+        // Обновляем обработчик кнопки очистки
+        document.getElementById('clearStorageBtn').addEventListener('click', function() {
+            // Показываем меню выбора
+            const choice = confirm(
+                'Выберите тип очистки:\n\n' +
+                'OK - Очистить ВСЕ данные (видео, пользователи, комментарии)\n' +
+                'Отмена - Очистить только видео'
+            );
+
+            if (choice) {
+                // Полная очистка
+                clearAllStorage();
+            } else {
+                // Очистка только видео
+                if (confirm('Очистить только видео? Комментарии и пользователи сохранятся.')) {
+                    // Очищаем blob URL
+                    videos.forEach(video => {
+                        if (video.videoUrl && video.videoUrl.startsWith('blob:')) {
+                            URL.revokeObjectURL(video.videoUrl);
+                        }
+                    });
+
+                    // Очищаем видео из хранилища
+                    localStorage.removeItem('5tube_videos');
+                    videos = [];
+
+                    // Перезагружаем интерфейс
+                    renderVideos();
+                    alert('Видео очищены! Место освобождено.');
+                }
+            }
+        });
+
+        // Обновление интерфейса при загрузке
+        function updateUI() {
+            if (currentUser) {
+                document.getElementById('loginBtn').textContent = currentUser;
+                if (currentUserAvatar) {
+                    document.getElementById('userAvatar').innerHTML = `<img src="${currentUserAvatar}" alt="${currentUser}">`;
+                    document.getElementById('avatarInitial').style.display = 'none';
+                } else {
+                    document.getElementById('userAvatar').innerHTML = `<span id="avatarInitial">${currentUser.charAt(0)}</span>`;
+                }
+            }
+            renderVideos();
+
+            // Проверяем место при загрузке
+            setTimeout(() => {
+                checkStorageSpace();
+            }, 2000);
+        }
+
+        // Функция для отображения видео
+        function renderVideos(videosToRender = videos) {
+            const videoGrid = document.getElementById('videoGrid');
+            const noVideosMessage = document.getElementById('noVideosMessage');
+            const searchResults = document.getElementById('searchResults');
+
+            if (!isSearchActive) {
+                searchResults.style.display = 'none';
+            }
+
+            if (videosToRender.length === 0) {
+                videoGrid.innerHTML = '';
+                videoGrid.appendChild(noVideosMessage);
+                noVideosMessage.style.display = 'block';
+
+                if (isSearchActive) {
+                    searchResults.style.display = 'block';
+                    document.getElementById('searchResultsText').textContent = `По запросу "${currentSearchTerm}" ничего не найдено`;
+                }
+                return;
+            }
+
+            noVideosMessage.style.display = 'none';
+            videoGrid.innerHTML = '';
+
+            if (isSearchActive) {
+                searchResults.style.display = 'block';
+                const videoCount = videosToRender.length;
+                document.getElementById('searchResultsText').textContent = `Найдено ${videoCount} видео по запросу "${currentSearchTerm}"`;
+            }
+
+            videosToRender.forEach(video => {
+                const videoCard = document.createElement('div');
+                videoCard.className = 'video-card';
+                videoCard.setAttribute('data-video-id', video.id);
+
+                videoCard.innerHTML = `
+                    <div class="thumbnail">
+                        ${video.thumbnail ?
+                            `<img src="${video.thumbnail}" alt="${video.title}">` :
+                            `<div class="video-icon">📹</div>`
+                        }
+                        <div class="duration">${video.duration}</div>
+                    </div>
+                    <div class="video-info">
+                        <div class="video-title">${video.title}</div>
+                        <div class="channel-info">
+                            <div class="channel-avatar">
+                                ${video.channelAvatar ? `<img src="${video.channelAvatar}" alt="${video.channel}">` : video.channel.charAt(0)}
+                            </div>
+                                                        <div class="channel-name">${video.channel}</div>
+                        </div>
+                        <div class="video-stats">
+                            <span>${video.views} просмотров</span>
+                            <span>${video.date}</span>
+                        </div>
+                    </div>
+                `;
+
+                videoCard.addEventListener('click', () => playVideo(video.id));
+                videoGrid.appendChild(videoCard);
+            });
+        }
+
+        // Функция воспроизведения видео
+        function playVideo(videoId) {
+            const video = videos.find(v => v.id === videoId);
+            if (!video) return;
+
+            currentVideoId = videoId;
+
+            // Обновляем плеер
+            document.getElementById('videoPlayer').src = video.videoUrl;
+            document.getElementById('playerVideoTitle').textContent = video.title;
+            document.getElementById('playerVideoDescription').textContent = video.description || 'Описание отсутствует';
+            document.getElementById('playerChannelName').textContent = video.channel;
+
+            const playerChannelAvatar = document.getElementById('playerChannelAvatar');
+            if (video.channelAvatar) {
+                playerChannelAvatar.innerHTML = `<img src="${video.channelAvatar}" alt="${video.channel}">`;
+            } else {
+                playerChannelAvatar.textContent = video.channel.charAt(0);
+            }
+
+            // Показываем плеер и скрываем сетку
+            document.getElementById('videoPlayerSection').style.display = 'block';
+            document.getElementById('uploadSection').style.display = 'none';
+            document.getElementById('videoGrid').style.display = 'none';
+
+            // Загружаем комментарии
+            loadComments(videoId);
+
+            // Обновляем статистику просмотров
+            if (!video.viewsCount) video.viewsCount = 0;
+            video.viewsCount++;
+            video.views = formatViews(video.viewsCount);
+            saveToStorage('5tube_videos', videos);
+        }
+
+        // Функция загрузки комментариев
+        function loadComments(videoId) {
+            const commentsList = document.getElementById('commentsList');
+            commentsList.innerHTML = '';
+
+            const videoComments = comments[videoId] || [];
+
+            if (videoComments.length === 0) {
+                commentsList.innerHTML = '<p style="color: var(--text-gray); text-align: center;">Комментариев пока нет. Будьте первым!</p>';
+                return;
+            }
+
+            videoComments.forEach(comment => {
+                const commentElement = document.createElement('div');
+                commentElement.className = 'comment';
+
+                commentElement.innerHTML = `
+                    <div class="comment-avatar">
+                        ${comment.avatar ? `<img src="${comment.avatar}" alt="${comment.author}">` : comment.author.charAt(0)}
+                    </div>
+                    <div class="comment-content">
+                        <div class="comment-author">${comment.author}</div>
+                        <div class="comment-text">${comment.text}</div>
+                        <div class="comment-date">${comment.date}</div>
+                    </div>
+                `;
+
+                commentsList.appendChild(commentElement);
+            });
+        }
+
+        // Функция создания миниатюры из видео
+        function createThumbnailFromVideo(videoFile, title, callback) {
+            const video = document.createElement('video');
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+
+            video.addEventListener('loadeddata', function() {
+                video.currentTime = 1; // Берем кадр на 1-й секунде
+            });
+
+            video.addEventListener('seeked', function() {
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+                try {
+                    const thumbnailUrl = canvas.toDataURL('image/jpeg', 0.7);
+                    callback(thumbnailUrl);
+                } catch (e) {
+                    console.error('Ошибка создания миниатюры:', e);
+                    // Создаем простую миниатюру с текстом
+                    createTextThumbnail(title, callback);
+                }
+            });
+
+            video.addEventListener('error', function() {
+                console.error('Ошибка загрузки видео для миниатюры');
+                createTextThumbnail(title, callback);
+            });
+
+            video.src = URL.createObjectURL(videoFile);
+        }
+
+        // Функция создания текстовой миниатюры
+        function createTextThumbnail(title, callback) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 320;
+            canvas.height = 180;
+            const ctx = canvas.getContext('2d');
+
+            // Фон
+            ctx.fillStyle = '#333';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Текст
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 16px Arial';
+            ctx.textAlign = 'center';
+
+            // Разбиваем заголовок на строки
+            const words = title.split(' ');
+            let lines = [];
+            let currentLine = words[0];
+
+            for (let i = 1; i < words.length; i++) {
+                const testLine = currentLine + ' ' + words[i];
+                const metrics = ctx.measureText(testLine);
+                if (metrics.width < canvas.width - 40) {
+                    currentLine = testLine;
+                } else {
+                    lines.push(currentLine);
+                    currentLine = words[i];
+                }
+            }
+            lines.push(currentLine);
+
+            // Ограничиваем количество строк
+            if (lines.length > 3) {
+                lines = lines.slice(0, 3);
+                lines[2] = lines[2].substring(0, lines[2].length - 3) + '...';
+            }
+
+            // Рисуем строки
+            const lineHeight = 20;
+            const startY = (canvas.height - (lines.length * lineHeight)) / 2;
+
+            lines.forEach((line, index) => {
+                ctx.fillText(line, canvas.width / 2, startY + (index * lineHeight));
+            });
+
+            // Иконка видео
+            ctx.font = '48px Arial';
+            ctx.fillText('📹', canvas.width / 2, startY + lines.length * lineHeight + 40);
+
+            callback(canvas.toDataURL());
+        }
+
+        // Функция обновления прогресса загрузки
+        function updateUploadProgress(percent) {
+            document.getElementById('uploadProgressBar').style.width = percent + '%';
+            document.getElementById('uploadProgressText').textContent = percent + '%';
+        }
+
+        // Форматирование просмотров
+        function formatViews(count) {
+            if (count >= 1000000) {
+                return (count / 1000000).toFixed(1) + 'M';
+            } else if (count >= 1000) {
+                return (count / 1000).toFixed(1) + 'K';
+            }
+            return count.toString();
+        }
+
+        // Поиск видео
+        function searchVideos(query) {
+            currentSearchTerm = query.trim();
+
+            if (currentSearchTerm === '') {
+                isSearchActive = false;
+                renderVideos();
+                return;
+            }
+
+            isSearchActive = true;
+            const searchResults = videos.filter(video =>
+                video.title.toLowerCase().includes(currentSearchTerm.toLowerCase()) ||
+                video.description.toLowerCase().includes(currentSearchTerm.toLowerCase()) ||
+                video.channel.toLowerCase().includes(currentSearchTerm.toLowerCase())
+            );
+
+            renderVideos(searchResults);
+        }
+
+        // Показать секцию
+        function showSection(section) {
+            currentSection = section;
+
+            // Обновляем активный пункт меню
+            document.querySelectorAll('.sidebar li').forEach(item => {
+                if (item.getAttribute('data-section') === section) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+
+            // Показываем соответствующий контент
+            document.getElementById('uploadSection').style.display = 'none';
+            document.getElementById('videoPlayerSection').style.display = 'none';
+
+            switch(section) {
+                case 'home':
+                    document.getElementById('videoGrid').style.display = 'grid';
+                    isSearchActive = false;
+                    renderVideos();
+                    break;
+                case 'popular':
+                    document.getElementById('videoGrid').style.display = 'grid';
+                    const popularVideos = [...videos].sort((a, b) => {
+                        const aViews = parseInt(a.views) || 0;
+                        const bViews = parseInt(b.views) || 0;
+                        return bViews - aViews;
+                    });
+                    renderVideos(popularVideos);
+                    break;
+                case 'upload':
+                    document.getElementById('uploadSection').style.display = 'block';
+                    document.getElementById('videoGrid').style.display = 'none';
+                    break;
+                default:
+                    document.getElementById('videoGrid').style.display = 'grid';
+                    renderVideos();
+            }
+        }
+
+        // Обработчики событий
+        document.addEventListener('DOMContentLoaded', function() {
+            updateUI();
+
+            // Обработчик кнопки "Назад"
+            document.getElementById('backButton').addEventListener('click', function() {
+                document.getElementById('videoPlayerSection').style.display = 'none';
+                document.getElementById('videoGrid').style.display = 'grid';
+                renderVideos();
+            });
+
+            // Обработчик поиска
+            document.getElementById('searchBtn').addEventListener('click', function() {
+                const query = document.getElementById('searchInput').value;
+                searchVideos(query);
+            });
+
+            document.getElementById('searchInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    const query = this.value;
+                    searchVideos(query);
+                }
+            });
+
+            // Обработчик загрузки видео
+            document.getElementById('uploadForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const title = document.getElementById('videoTitle').value;
+                const description = document.getElementById('videoDescription').value;
+                const videoFile = document.getElementById('videoFile').files[0];
+
+                if (title && videoFile) {
+                    if (!videoFile.type.startsWith('video/')) {
+                        alert('Пожалуйста, выберите видеофайл');
+                        return;
+                    }
+
+                    // Проверяем размер файла
+                    const fileSizeMB = videoFile.size / (1024 * 1024);
+                    if (fileSizeMB > 100) {
+                        if (!confirm(`Файл очень большой (${fileSizeMB.toFixed(1)}MB). Продолжить загрузку?`)) {
+                            return;
+                        }
+                    }
+
+                    const uploadProgress = document.getElementById('uploadProgress');
+                    const submitBtn = document.getElementById('submitUploadBtn');
+                    uploadProgress.style.display = 'block';
+                    submitBtn.disabled = true;
+
+                    let progress = 0;
+                    const progressInterval = setInterval(() => {
+                        progress += Math.random() * 10;
+                        if (progress >= 100) {
+                            progress = 100;
+                            clearInterval(progressInterval);
+
+                            // Создаем миниатюру и сохраняем видео
+                            createThumbnailFromVideo(videoFile, title, function(thumbnailUrl) {
+                                const videoUrl = URL.createObjectURL(videoFile);
+
+                                // Создаем объект видео
+                                const newVideo = {
+                                    id: Date.now(),
+                                    title: title,
+                                    description: description,
+                                    channel: currentUser ? currentUser : "Ваш канал",
+                                    channelAvatar: currentUserAvatar,
+                                    views: "0",
+                                    viewsCount: 0,
+                                    date: new Date().toLocaleDateString('ru-RU'),
+                                    duration: "0:00",
+                                    thumbnail: thumbnailUrl,
+                                    videoUrl: videoUrl,
+                                    fileType: videoFile.type,
+                                    fileName: videoFile.name,
+                                    fileSize: fileSizeMB.toFixed(1) + ' MB'
+                                };
+
+                                // Сохраняем в массив видео
+                                videos.unshift(newVideo);
+
+                                try {
+                                    saveToStorage('5tube_videos', videos);
+
+                                    alert(`✅ Видео "${title}" успешно загружено!`);
+                                    document.getElementById('uploadForm').reset();
+                                    document.getElementById('fileName').textContent = '';
+                                    document.getElementById('uploadSection').style.display = 'none';
+                                    document.getElementById('videoGrid').style.display = 'grid';
+                                    submitBtn.disabled = false;
+
+                                    showSection('home');
+                                    updateUploadProgress(100);
+
+                                    // Проверяем место после загрузки
+                                    setTimeout(() => {
+                                        checkStorageSpace();
+                                    }, 1000);
+
+                                } catch (e) {
+                                    console.error('Ошибка сохранения:', e);
+
+                                    // Удаляем видео из массива если не сохранилось
+                                    videos = videos.filter(v => v.id !== newVideo.id);
+
+                                    let errorMessage = 'Ошибка при сохранении видео. ';
+
+                                    if (e.name === 'QuotaExceededError') {
+                                        errorMessage += 'Недостаточно места в хранилище.\n\n';
+                                        errorMessage += 'Рекомендуется:\n';
+                                        errorMessage += '1. Нажать "Очистить кэш"\n';
+                                        errorMessage += '2. Использовать видео меньшего размера\n';
+                                        errorMessage += '3. Очистить историю браузера';
+                                    } else {
+                                        errorMessage += 'Попробуйте еще раз.';
+                                    }
+
+                                    alert(errorMessage);
+                                    submitBtn.disabled = false;
+                                    updateUploadProgress(0);
+                                }
+                            });
+                        }
+                        updateUploadProgress(Math.min(progress, 100));
+                    }, 200);
+
+                } else {
+                    alert("Пожалуйста, заполните название и выберите видеофайл");
+                }
+            });
+
+            // Обработчик загрузки файла
+            document.getElementById('fileUploadArea').addEventListener('click', function() {
+                document.getElementById('videoFile').click();
+            });
+
+            document.getElementById('videoFile').addEventListener('change', function() {
+                const file = this.files[0];
+                if (file) {
+                    document.getElementById('fileName').textContent = file.name;
+                }
+            });
+
+            // Drag and drop для загрузки файла
+            const fileUploadArea = document.getElementById('fileUploadArea');
+
+            fileUploadArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.style.borderColor = 'var(--accent-orange)';
+                this.style.backgroundColor = 'rgba(255, 87, 34, 0.1)';
+            });
+
+            fileUploadArea.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                this.style.borderColor = '#555';
+                this.style.backgroundColor = '';
+            });
+
+            fileUploadArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.style.borderColor = '#555';
+                this.style.backgroundColor = '';
+
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    const videoFile = files[0];
+                    if (videoFile.type.startsWith('video/')) {
+                        document.getElementById('videoFile').files = files;
+                        document.getElementById('fileName').textContent = videoFile.name;
+                    } else {
+                        alert('Пожалуйста, выберите видеофайл');
+                    }
+                }
+            });
+
+            // Обработчик комментариев
+            document.getElementById('commentForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const commentInput = document.getElementById('commentInput');
+                const commentText = commentInput.value.trim();
+
+                if (commentText && currentVideoId) {
+                    if (!currentUser) {
+                        alert('Пожалуйста, войдите в систему, чтобы оставить комментарий');
+                        return;
+                    }
+
+                    // Создаем комментарий
+                    const newComment = {
+                        id: Date.now(),
+                        author: currentUser,
+                        avatar: currentUserAvatar,
+                        text: commentText,
+                        date: new Date().toLocaleString('ru-RU')
+                    };
+
+                    // Добавляем в список комментариев
+                    if (!comments[currentVideoId]) {
+                        comments[currentVideoId] = [];
+                    }
+                    comments[currentVideoId].push(newComment);
+
+                    // Сохраняем
+                    saveToStorage('5tube_comments', comments);
+
+                    // Обновляем интерфейс
+                    loadComments(currentVideoId);
+
+                    // Очищаем поле ввода
+                    commentInput.value = '';
+
+                    alert('Комментарий добавлен!');
+                }
+            });
+
+            // Обработчики кнопок
+            document.getElementById('homeBtn').addEventListener('click', function() {
+                showSection('home');
+            });
+
+            document.getElementById('uploadBtn').addEventListener('click', function() {
+                if (!currentUser) {
+                    document.getElementById('loginModal').style.display = 'flex';
+                    return;
+                }
+                document.getElementById('uploadSection').style.display = 'block';
+                document.getElementById('videoGrid').style.display = 'none';
+                document.getElementById('videoPlayerSection').style.display = 'none';
+            });
+
+            document.getElementById('uploadFirstVideo').addEventListener('click', function() {
+                document.getElementById('uploadBtn').click();
+            });
+
+            document.getElementById('loginBtn').addEventListener('click', function() {
+                if (currentUser) {
+                    // Выход из системы
+                    if (confirm('Выйти из системы?')) {
+                        currentUser = null;
+                        currentUserAvatar = null;
+                        localStorage.removeItem('5tube_currentUser');
+                        localStorage.removeItem('5tube_currentUserAvatar');
+                        updateUI();
+                        document.getElementById('loginBtn').textContent = 'Войти';
+                    }
+                } else {
+                    document.getElementById('loginModal').style.display = 'flex';
+                }
+            });
+
+            // Обработчики бокового меню
+            document.querySelectorAll('.sidebar li').forEach(item => {
+                item.addEventListener('click', function() {
+                    const section = this.getAttribute('data-section');
+                    showSection(section);
+                });
+            });
+
+            // Обработчики модальных окон
+            document.getElementById('closeModal').addEventListener('click', function() {
+                document.getElementById('loginModal').style.display = 'none';
+            });
+
+            document.getElementById('loginForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const username = document.getElementById('username').value.trim();
+                const password = document.getElementById('password').value;
+
+                if (username && password) {
+                    currentUser = username;
+
+                    // Сохраняем пользователя
+                    saveToStorage('5tube_currentUser', currentUser);
+
+                    // Создаем запись пользователя если не существует
+                    if (!users[username]) {
+                        users[username] = {
+                            username: username,
+                            joinedDate: new Date().toLocaleDateString('ru-RU')
+                        };
+                        saveToStorage('5tube_users', users);
+                    }
+
+                    document.getElementById('loginModal').style.display = 'none';
+                    updateUI();
+                    alert(`Добро пожаловать, ${username}!`);
+                }
+            });
+
+            // Обработчик аватарки
+            document.getElementById('userAvatar').addEventListener('click', function() {
+                if (currentUser) {
+                    document.getElementById('avatarPreviewInitial').textContent = currentUser.charAt(0);
+                    document.getElementById('avatarModal').style.display = 'flex';
+                } else {
+                    alert('Пожалуйста, войдите в систему');
+                }
+            });
+
+            document.getElementById('closeAvatarModal').addEventListener('click', function() {
+                document.getElementById('avatarModal').style.display = 'none';
+            });
+
+            document.getElementById('avatarUploadBtn').addEventListener('click', function() {
+                document.getElementById('avatarFile').click();
+            });
+
+            document.getElementById('avatarFile').addEventListener('change', function() {
+                const file = this.files[0];
+                if (file && file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        document.getElementById('avatarPreview').innerHTML = `<img src="${e.target.result}" alt="Аватар">`;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            document.getElementById('saveAvatarBtn').addEventListener('click', function() {
+                const avatarImg = document.getElementById('avatarPreview').querySelector('img');
+                if (avatarImg) {
+                    currentUserAvatar = avatarImg.src;
+                    saveToStorage('5tube_currentUserAvatar', currentUserAvatar);
+                    updateUI();
+                    document.getElementById('avatarModal').style.display = 'none';
+                    alert('Аватарка обновлена!');
+                } else {
+                    alert('Пожалуйста, выберите аватарку');
+                }
+            });
+
+            // Обработчики ссылок в подвале
+            document.getElementById('aboutLink').addEventListener('click', function() {
+                alert('5Tube - это современная платформа для хранения и просмотра видео. Мы ценим вашу конфиденциальность и предоставляем удобный интерфейс.');
+            });
+
+            document.getElementById('contactLink').addEventListener('click', function() {
+                alert('Свяжитесь с нами: support@5tube.com');
+            });
+
+            document.getElementById('rulesLink').addEventListener('click', function() {
+                alert('Правила использования:\n\n1. Запрещено загружать незаконный контент\n2. Уважайте других пользователей\n3. Соблюдайте авторские права');
+            });
+
+            // Закрытие модальных окон по клику вне их
+            window.addEventListener('click', function(e) {
+                if (e.target.classList.contains('modal')) {
+                    e.target.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
